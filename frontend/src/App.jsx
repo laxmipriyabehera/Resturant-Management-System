@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
+import Menu from "./pages/Menu";
 
 // Protect dashboard routes
 function ProtectedRoute() {
@@ -54,6 +55,10 @@ function App() {
             <Route
               path="/dashboard"
               element={<Dashboard />}
+            />
+
+            <Route
+              path="/menu"element={<Menu />}
             />
 
           </Route>
