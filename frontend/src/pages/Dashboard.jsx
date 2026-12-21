@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 
 import StatCard from "../components/StatCard";
+import { Eye } from "lucide-react";
+import SalesChart from "../components/SalesChart";
+import TopSellingItems from "../components/TopSellingItems";
 
 function Dashboard() {
     const [stats, setStats] = useState({
@@ -26,6 +29,9 @@ function Dashboard() {
 
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState("");
+const [recentOrders, setRecentOrders] = useState([]);
+const [salesData, setSalesData] = useState([]);
+const [salesPeriod, setSalesPeriod] = useState("week");
 
 useEffect(() => {
   const fetchDashboardStats = async () => {
@@ -46,7 +52,52 @@ useEffect(() => {
   };
 
   fetchDashboardStats();
+
+const fetchRecentOrders = async () => {
+  try {
+    const response = await api.get("/orders");
+
+    const orders = response.data.orders || [];
+
+    setRecentOrders(orders.slice(0, 5));
+  } catch (err) {
+    console.error("Recent orders error:", err);
+  }
+};
+
+fetchRecentOrders();
+
+const fetchSalesAnalytics = async () => {
+  try {
+    const response = await api.get("/dashboard/sales-analytics");
+
+    if (response.data.success) {
+      setSalesData(response.data.sales);
+    }
+  } catch (err) {
+    console.error("Sales Analytics Error:", err);
+  }
+};
+fetchSalesAnalytics();
 }, []);
+
+useEffect(() => {
+  const fetchSalesAnalytics = async () => {
+    try {
+      const response = await api.get(
+        `/dashboard/sales-analytics?period=${salesPeriod}`
+      );
+
+      if (response.data.success) {
+        setSalesData(response.data.sales);
+      }
+    } catch (err) {
+      console.error("Sales Analytics Error:", err);
+    }
+  };
+
+  fetchSalesAnalytics();
+}, [salesPeriod]);
   return (
     <div className="p-8 space-y-8">
 
@@ -119,34 +170,90 @@ useEffect(() => {
 
       {/* Main Dashboard */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="mt-6">
+        <TopSellingItems />
+       </div>
 
-        {/* Recent Orders */}
-        <div className="xl:col-span-2 bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+       {/* Recent Orders */}
+<div className="xl:col-span-2 bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
 
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h2 className="text-lg font-bold text-slate-800">
-                Recent Orders
-              </h2>
-              <p className="text-sm text-slate-500 mt-1">
-                Latest restaurant orders
-              </p>
-            </div>
+  <div className="flex justify-between items-center mb-6">
+    <div>
+      <h2 className="text-lg font-bold text-slate-800">
+        Recent Orders
+      </h2>
+      <p className="text-sm text-slate-500 mt-1">
+        Latest restaurant orders
+      </p>
+    </div>
 
-            <button className="text-sm text-emerald-600 font-semibold flex items-center gap-1">
-              View All <ArrowUpRight size={16} />
-            </button>
-          </div>
+    <button
+      onClick={() => window.location.href = "/orders"}
+      className="text-sm text-emerald-600 font-semibold flex items-center gap-1"
+    >
+      View All <ArrowUpRight size={16} />
+    </button>
+  </div>
 
-          <div className="text-center py-14 text-slate-400">
-            <ShoppingBag size={42} className="mx-auto mb-3" />
-            <p className="font-medium">No orders available yet</p>
-            <p className="text-xs mt-1">
-              New orders will appear here.
-            </p>
-          </div>
+  {recentOrders.length === 0 ? (
+    <div className="text-center py-14 text-slate-400">
+      <ShoppingBag size={42} className="mx-auto mb-3" />
+      <p className="font-medium">No orders available yet</p>
+      <p className="text-xs mt-1">
+        New orders will appear here.
+      </p>
+    </div>
+  ) : (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left">
 
-        </div>
+        <thead>
+          <tr className="text-xs text-slate-400 border-b">
+            <th className="py-3">ORDER</th>
+            <th className="py-3">CUSTOMER</th>
+            <th className="py-3">AMOUNT</th>
+            <th className="py-3">STATUS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {recentOrders.map((order) => (
+            <tr key={order._id} className="border-b last:border-0">
+
+              <td className="py-4 font-semibold text-slate-700">
+                {order.orderNumber || "Order"}
+              </td>
+
+              <td className="py-4 text-sm text-slate-600">
+                {typeof order.customer === "object"
+                  ? order.customer?.name || "Guest"
+                  : "Guest"}
+              </td>
+
+              <td className="py-4 font-semibold text-slate-700">
+                ₹{Number(
+                  order.totalAmount ??
+                  order.total ??
+                  order.subtotal ??
+                  0
+                ).toLocaleString("en-IN")}
+              </td>
+
+              <td className="py-4">
+                <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 capitalize">
+                  {order.orderStatus || order.status || "Pending"}
+                </span>
+              </td>
+
+            </tr>
+          ))}
+        </tbody>
+
+      </table>
+    </div>
+  )}
+
+</div> 
 
         {/* Order Summary */}
         <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
@@ -194,23 +301,11 @@ useEffect(() => {
       </div>
 
       {/* Sales Analytics */}
-      <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
-
-        <h2 className="text-lg font-bold text-slate-800">
-          Sales Analytics
-        </h2>
-
-        <p className="text-sm text-slate-500 mt-1">
-          Your restaurant sales performance will appear here.
-        </p>
-
-        <div className="h-48 flex flex-col items-center justify-center text-slate-400">
-          <DollarSign size={40} className="mb-3" />
-          <p className="text-sm">No sales data available yet</p>
-        </div>
-
-      </div>
-
+      <SalesChart
+  data={salesData}
+  period={salesPeriod}
+  setPeriod={setSalesPeriod}
+/>
     </div>
   );
 }

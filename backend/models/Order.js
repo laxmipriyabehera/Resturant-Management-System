@@ -61,6 +61,11 @@ const orderSchema = new mongoose.Schema({
     enum: ["pending", "paid", "refunded"],
     default: "pending"
   },
+  paymentMethod: {
+  type: String,
+  enum: ["cash", "upi", "card"],
+  default: "cash"
+},
   orderStatus: {
     type: String,
     enum: [

@@ -8,6 +8,10 @@ const authRoutes = require("./routes/authRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const menuRoutes = require("./routes/menuRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const customerRoutes = require("./routes/customerRoutes");
+const tableRoutes = require("./routes/tableRoutes");
+const reportRoutes = require("./routes/reportRoutes");
 
 const app = express();
 
@@ -38,6 +42,11 @@ app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/menu", menuRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/customers", customerRoutes);
+app.use("/api/tables", tableRoutes);
+app.use("/api/reports", reportRoutes);
+
 app.use((req, res) => {
   res.status(404).json({
     success: false,

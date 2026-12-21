@@ -12,6 +12,10 @@ import Dashboard from "./pages/Dashboard";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
 import Menu from "./pages/Menu";
+import Orders from "./pages/Orders";
+import Customers from "./pages/Customers";
+import Tables from "./pages/Tables";
+import Reports from "./pages/Reports";
 
 // Protect dashboard routes
 function ProtectedRoute() {
@@ -58,9 +62,22 @@ function App() {
             />
 
             <Route
-              path="/menu"element={<Menu />}
+              path="/menu"
+              element={<Menu />}
             />
-
+            <Route
+              path="/orders"
+              element={<Orders />}
+            />
+            <Route
+              path="/customers"
+              element={<Customers />}
+            />
+            <Route
+              path="/tables"
+              element={<Tables />}
+            />
+            <Route path="/reports" element={<Reports />} />
           </Route>
 
         </Route>
