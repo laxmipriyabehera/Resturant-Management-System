@@ -12,7 +12,8 @@ import {
   Settings,
   LogOut,
   Store,
-  ChevronRight
+  ChevronRight,
+  UserRound
 } from "lucide-react";
 
 const menuItems = [
@@ -23,7 +24,8 @@ const menuItems = [
   { name: "Customers", path: "/customers", icon: Users },
   { name: "Categories", path: "/categories", icon: Tags },
   { name: "Reports", path: "/reports", icon: ChartNoAxesCombined },
-  { name: "Settings", path: "/settings", icon: Settings }
+  { name: "Settings", path: "/settings", icon: Settings },
+  { name: "Profile", path: "/profile", icon: UserRound }
 ];
 
 function Sidebar() {

@@ -16,6 +16,9 @@ import Orders from "./pages/Orders";
 import Customers from "./pages/Customers";
 import Tables from "./pages/Tables";
 import Reports from "./pages/Reports";
+import Categories from "./pages/Categories";
+import Settings from "./pages/Settings";
+import Profile from "./pages/Profile";
 
 // Protect dashboard routes
 function ProtectedRoute() {
@@ -78,6 +81,10 @@ function App() {
               element={<Tables />}
             />
             <Route path="/reports" element={<Reports />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Profile />} />
+
           </Route>
 
         </Route>

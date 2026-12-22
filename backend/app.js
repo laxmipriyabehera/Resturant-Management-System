@@ -12,6 +12,7 @@ const orderRoutes = require("./routes/orderRoutes");
 const customerRoutes = require("./routes/customerRoutes");
 const tableRoutes = require("./routes/tableRoutes");
 const reportRoutes = require("./routes/reportRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
 
 const app = express();
 
@@ -38,6 +39,11 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+app.use("/api/auth", (req, res, next) => {
+  console.log("AUTH REQUEST:", req.method, req.originalUrl);
+  next();
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/menu", menuRoutes);
@@ -46,6 +52,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/tables", tableRoutes);
 app.use("/api/reports", reportRoutes);
+app.use("/api/settings", settingsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
