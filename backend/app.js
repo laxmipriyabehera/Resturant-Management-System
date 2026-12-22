@@ -39,11 +39,6 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.use("/api/auth", (req, res, next) => {
-  console.log("AUTH REQUEST:", req.method, req.originalUrl);
-  next();
-});
-
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/menu", menuRoutes);

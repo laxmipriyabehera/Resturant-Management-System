@@ -40,7 +40,7 @@ exports.login = async (req, res) => {
       });
     }
 
-    console.log("JWT_SECRET exists:", !!process.env.JWT_SECRET);
+   
 console.log(
   "JWT_SECRET length:",
   process.env.JWT_SECRET?.length
