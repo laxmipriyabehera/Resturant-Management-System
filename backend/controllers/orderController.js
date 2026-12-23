@@ -3,8 +3,16 @@ const Order = require("../models/Order");
 
 exports.getOrders = async (req, res) => {
   try {
-    const orders = await Order.find()
+    const filter = {};
+
+    // Customer can see only their own orders
+    if (req.user.role === "customer") {
+      filter.customerUser = req.user.id;
+    }
+
+    const orders = await Order.find(filter)
       .populate("customer")
+      .populate("customerUser", "name email")
       .populate("table")
       .populate("createdBy", "name")
       .sort({ createdAt: -1 });
@@ -14,6 +22,7 @@ exports.getOrders = async (req, res) => {
       count: orders.length,
       orders
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -22,10 +31,21 @@ exports.getOrders = async (req, res) => {
   }
 };
 
+
 exports.getOrderById = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id)
+    const filter = {
+      _id: req.params.id
+    };
+
+    // Customer can access only their own order
+    if (req.user.role === "customer") {
+      filter.customerUser = req.user.id;
+    }
+
+    const order = await Order.findOne(filter)
       .populate("customer")
+      .populate("customerUser", "name email")
       .populate("table")
       .populate("createdBy", "name");
 
@@ -36,10 +56,11 @@ exports.getOrderById = async (req, res) => {
       });
     }
 
-    res.json({
+    res.status(200).json({
       success: true,
       order
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -123,9 +144,42 @@ exports.createOrder = async (req, res) => {
       });
     }
 
+    let customerId = customer;
+
+    // Customer account ordering
+    if (req.user.role === "customer") {
+      const User = require("../models/User");
+      const Customer = require("../models/Customer");
+
+      const user = await User.findById(req.user.id);
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "Customer account not found"
+        });
+      }
+
+      let customerRecord = await Customer.findOne({
+        email: user.email
+      });
+
+      if (!customerRecord) {
+        customerRecord = await Customer.create({
+          name: user.name,
+          email: user.email,
+          phone: user.phone
+        });
+      }
+
+      customerId = customerRecord._id;
+    }
+
     const order = await Order.create({
       orderNumber,
-      customer,
+      customer: customerId,
+      customerUser:
+        req.user.role === "customer" ? req.user.id : undefined,
       table,
       orderType,
       items,
@@ -143,6 +197,8 @@ exports.createOrder = async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Create Order Error:", error);
+
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
@@ -208,6 +264,46 @@ exports.updatePayment = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Payment update failed"
+    });
+  }
+};
+
+exports.cancelCustomerOrder = async (req, res) => {
+  try {
+    const order = await Order.findOne({
+      _id: req.params.id,
+      customerUser: req.user.id
+    });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found"
+      });
+    }
+
+    if (!["pending", "confirmed"].includes(order.orderStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "This order cannot be cancelled"
+      });
+    }
+
+    order.orderStatus = "cancelled";
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Order cancelled successfully",
+      order
+    });
+
+  } catch (error) {
+    console.error("Cancel Order Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to cancel order"
     });
   }
 };

@@ -7,7 +7,8 @@ const {
   getOrderById,
   createOrder,
   updateOrderStatus,
-  updatePayment
+  updatePayment,
+  cancelCustomerOrder
 } = require("../controllers/orderController");
 
 const { protect, authorize } =
@@ -19,12 +20,17 @@ router.get("/", getOrders);
 
 router.post(
   "/",
-  authorize("admin", "manager", "cashier", "waiter"),
+  authorize("admin", "manager", "cashier", "waiter", "customer"),
   createOrder
 );
 
 router.get("/:id", getOrderById);
 
+router.patch(
+  "/:id/cancel",
+  authorize("customer"),
+  cancelCustomerOrder
+);
 
 router.patch(
   "/:id/status",

@@ -14,6 +14,13 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     trim: true
   },
+  phone: {
+  type: String,
+  required: function () {
+    return this.role === "customer";
+  },
+  trim: true
+  },
   password: {
     type: String,
     required: true,
@@ -26,7 +33,8 @@ const userSchema = new mongoose.Schema({
       "manager",
       "cashier",
       "waiter",
-      "kitchen"
+      "kitchen",
+      "customer"
     ],
     default: "waiter"
   },

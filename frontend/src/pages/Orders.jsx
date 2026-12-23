@@ -57,6 +57,28 @@ function Orders() {
     }
   };
 
+  const updatePayment = async (id, paymentMethod) => {
+  try {
+    const response = await api.patch(`/orders/${id}/payment`, {
+      paymentMethod
+    });
+
+    alert(response.data.message);
+
+    await fetchOrders();
+
+    if (selectedOrder?._id === id) {
+      const updatedOrder = await api.get(`/orders/${id}`);
+      setSelectedOrder(updatedOrder.data.order);
+    }
+  } catch (err) {
+    alert(
+      err.response?.data?.message ||
+      "Payment update failed"
+    );
+  }
+};
+
   const filteredOrders = orders.filter((order) => {
     const matchesSearch = order.orderNumber
       ?.toLowerCase()
@@ -266,20 +288,33 @@ function Orders() {
                     </td>
 
                     <td className="p-4">
-               <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-              order.paymentStatus === "paid"
-                ? "bg-emerald-100 text-emerald-700"
-                : order.paymentStatus === "refunded"
-                ? "bg-red-100 text-red-700"
-                : "bg-yellow-100 text-yellow-700"
-             }`}>
-              {order.paymentStatus}
-             </span>
-             </td>
+                  <select
+                  value={order.paymentStatus}
+                  onChange={(e) =>
+                  updatePayment(order._id, e.target.value)
+                  }
+                 className="border rounded-lg p-2 text-sm"
+                 >
+                 <option value="pending">Pending</option>
+                 <option value="paid">Paid</option>
+                 <option value="refunded">Refunded</option>
+                 </select>
+                 </td>
 
-                    <td className="p-4 capitalize text-sm">
-                      {order.paymentMethod || "cash"}
-                     </td>
+                    <td className="p-4">
+  <select
+    value={order.paymentMethod || "cash"}
+    onChange={(e) =>
+      updatePayment(order._id, e.target.value)
+    }
+    disabled={order.paymentStatus === "paid"}
+    className="border rounded-lg p-2 text-sm disabled:bg-slate-100 disabled:cursor-not-allowed"
+  >
+    <option value="cash">Cash</option>
+    <option value="upi">UPI</option>
+    <option value="card">Card</option>
+  </select>
+</td>
 
                     <td className="p-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusColors[order.orderStatus] || "bg-slate-100 text-slate-600"}`}>

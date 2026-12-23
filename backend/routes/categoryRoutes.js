@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -12,24 +11,27 @@ const {
 const { protect, authorize } =
   require("../middleware/auth");
 
-router.use(protect);
-
+// Public category access
 router.get("/", getCategories);
 
+// Admin and Manager only
 router.post(
   "/",
+  protect,
   authorize("admin", "manager"),
   createCategory
 );
 
 router.put(
   "/:id",
+  protect,
   authorize("admin", "manager"),
   updateCategory
 );
 
 router.delete(
   "/:id",
+  protect,
   authorize("admin", "manager"),
   deleteCategory
 );

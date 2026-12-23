@@ -13,15 +13,6 @@ const protect = (req, res, next) => {
 
   try {
     const token = header.split(" ")[1];
-    console.log(
-  "VERIFY SECRET exists:",
-  !!process.env.JWT_SECRET
-);
-
-console.log(
-  "VERIFY SECRET length:",
-  process.env.JWT_SECRET?.length
-);
 
     req.user = jwt.verify(
       token,
