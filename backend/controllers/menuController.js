@@ -57,6 +57,7 @@ exports.createMenuItem = async (req, res) => {
       item
     });
   } catch (error) {
+    console.error("Create Menu Item Error:", error);
     res.status(500).json({
       success: false,
       message: "Failed to create menu item"
@@ -88,6 +89,7 @@ exports.updateMenuItem = async (req, res) => {
       item
     });
   } catch (error) {
+    console.error("Update Menu Item Error:", error);
     res.status(500).json({
       success: false,
       message: "Failed to update menu item"

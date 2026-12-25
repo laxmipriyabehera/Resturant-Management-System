@@ -2,6 +2,7 @@
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const createNotification = require("../utils/createNotification");
 
 exports.login = async (req, res) => {
   try {
@@ -41,10 +42,10 @@ exports.login = async (req, res) => {
     }
 
    
-console.log(
-  "JWT_SECRET length:",
-  process.env.JWT_SECRET?.length
-);
+// console.log(
+//   "JWT_SECRET length:",
+//   process.env.JWT_SECRET?.length
+// );
 
     const token = jwt.sign(
       {
@@ -270,6 +271,16 @@ exports.register = async (req, res) => {
       password: hashedPassword,
       role: "customer"
     });
+
+    console.log("Customer registration notification started");
+
+    await createNotification({
+  title: "New Customer Registered",
+  message: `${user.name} has created a new customer account.`,
+  type: "customer",
+  relatedId: user._id
+});
+  console.log("Customer registration notification completed");
 
     res.status(201).json({
       success: true,

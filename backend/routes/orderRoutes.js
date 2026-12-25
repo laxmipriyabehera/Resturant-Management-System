@@ -8,13 +8,20 @@ const {
   createOrder,
   updateOrderStatus,
   updatePayment,
-  cancelCustomerOrder
+  cancelCustomerOrder,
+  refundPayment
 } = require("../controllers/orderController");
 
 const { protect, authorize } =
   require("../middleware/auth");
 
 router.use(protect);
+
+router.patch(
+  "/:id/refund",
+  authorize("admin"),
+  refundPayment
+)
 
 router.get("/", getOrders);
 

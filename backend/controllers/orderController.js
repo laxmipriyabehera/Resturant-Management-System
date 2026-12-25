@@ -1,5 +1,6 @@
 
 const Order = require("../models/Order");
+const createNotification = require("../utils/createNotification");
 
 exports.getOrders = async (req, res) => {
   try {
@@ -103,11 +104,23 @@ exports.updateOrderStatus = async (req, res) => {
       });
     }
 
+    console.log("Creating order status notification...");
+
+    await createNotification({
+      title: "Order Status Updated",
+      message: `Order ${order.orderNumber} status changed to ${orderStatus}.`,
+      type: "status",
+      relatedId: order._id
+    });
+
+    console.log("Order status notification process completed.");
+
     res.json({
       success: true,
       message: "Order status updated successfully",
       order
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -190,6 +203,14 @@ exports.createOrder = async (req, res) => {
       createdBy: req.user.id
     });
 
+    // Create notification for new order
+    await createNotification({
+      title: "New Order Received",
+      message: `A new order has been placed for ${order.orderNumber}`,
+      type: "order",
+      relatedId: order._id
+    });
+
     res.status(201).json({
       success: true,
       message: "Order created successfully",
@@ -254,6 +275,15 @@ exports.updatePayment = async (req, res) => {
 
     await order.save();
 
+    console.log("Payment updated successfully. Creating notification...");
+
+  await createNotification({
+    title: "Payment Completed",
+    message: `Payment of ₹${order.total} received for order ${order.orderNumber}.`,
+    type: "payment",
+    relatedId: order._id
+  });
+
     res.json({
       success: true,
       message: "Payment completed successfully",
@@ -291,6 +321,13 @@ exports.cancelCustomerOrder = async (req, res) => {
 
     order.orderStatus = "cancelled";
     await order.save();
+    
+    await createNotification({
+      title:"Order Cancelled",
+      message: `Order ${order.orderNumber} has been cancelled by the customer.`,
+      type:"cancel",
+      relatedId: order._id
+    });
 
     res.status(200).json({
       success: true,
@@ -304,6 +341,58 @@ exports.cancelCustomerOrder = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to cancel order"
+    });
+  }
+};
+
+// @desc Refund payment for a cancelled order
+// @route PATCH /api/orders/:id/refund
+exports.refundPayment = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found"
+      });
+    }
+
+    if (order.orderStatus !== "cancelled") {
+      return res.status(400).json({
+        success: false,
+        message: "Only cancelled orders can be refunded"
+      });
+    }
+
+    if (order.paymentStatus !== "paid") {
+      return res.status(400).json({
+        success: false,
+        message: "Only paid orders can be refunded"
+      });
+    }
+
+    order.paymentStatus = "refunded";
+
+    await order.save();
+
+    await createNotification({
+      title: "Payment Refunded",
+      message: `Refund of ₹${order.total} processed for order ${order.orderNumber}.`,
+      type: "payment",
+      relatedId: order._id
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Payment refunded successfully",
+      order
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Refund failed"
     });
   }
 };

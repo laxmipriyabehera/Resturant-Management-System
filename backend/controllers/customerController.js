@@ -1,4 +1,5 @@
 const Customer = require("../models/Customer");
+const Order = require("../models/Order");
 
 // @desc Get all customers
 // @route GET /api/customers
@@ -22,10 +23,24 @@ exports.getCustomers = async (req, res) => {
       createdAt: -1
     });
 
+    // Calculate actual orders for every customer
+    const customersWithOrders = await Promise.all(
+      customers.map(async (customer) => {
+        const totalOrders = await Order.countDocuments({
+          customer: customer._id
+        });
+
+        return {
+          ...customer.toObject(),
+          totalOrders
+        };
+      })
+    );
+
     res.status(200).json({
       success: true,
-      count: customers.length,
-      customers
+      count: customersWithOrders.length,
+      customers: customersWithOrders
     });
 
   } catch (error) {
