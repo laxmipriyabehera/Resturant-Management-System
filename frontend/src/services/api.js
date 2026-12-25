@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
   headers: {
     "Content-Type": "application/json",
   },
@@ -9,19 +9,11 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const isCustomerRequest = [
-      "/auth/profile",
-      "/auth/me",
-      "/orders"
-    ].some((path) => config.url?.includes(path));
+    const token = localStorage.getItem("token");
 
-    if (!config.headers.Authorization) {
-  const token = localStorage.getItem("token");
-
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-}
+    if (token && !config.headers.Authorization) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
 
     return config;
   },
