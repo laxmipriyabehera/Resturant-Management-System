@@ -1,8 +1,7 @@
-
 import { useState } from "react";
 import { Eye, EyeOff, Utensils } from "lucide-react";
 import api from "../services/api";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -113,6 +112,16 @@ function Login() {
           </button>
 
         </form>
+
+        <p className="text-center text-sm text-slate-600 mt-6">
+          Don't have an account?{" "}
+          <Link
+            to="/register"
+            className="text-emerald-600 font-semibold hover:text-emerald-700"
+          >
+            Create Account
+          </Link>
+        </p>
 
         <p className="text-center text-xs text-slate-400 mt-8">
           © 2026 RestoPro. All rights reserved.
