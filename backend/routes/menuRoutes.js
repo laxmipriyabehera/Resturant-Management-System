@@ -11,6 +11,8 @@ const {
 const { protect, authorize } =
   require("../middleware/auth");
 
+const upload = require("../middleware/upload");
+
 // Public menu access
 router.get("/", getMenuItems);
 
@@ -19,6 +21,7 @@ router.post(
   "/",
   protect,
   authorize("admin", "manager"),
+  upload.single("image"),
   createMenuItem
 );
 
@@ -26,6 +29,7 @@ router.put(
   "/:id",
   protect,
   authorize("admin", "manager"),
+  upload.single("image"),
   updateMenuItem
 );
 

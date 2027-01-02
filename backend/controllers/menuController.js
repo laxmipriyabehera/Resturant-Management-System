@@ -1,6 +1,28 @@
-
 const MenuItem = require("../models/MenuItem");
+const cloudinary = require("../config/cloudinary");
 
+// Upload image to Cloudinary
+const uploadToCloudinary = (fileBuffer) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "restopro/menu-items",
+        resource_type: "image"
+      },
+      (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(result.secure_url);
+        }
+      }
+    );
+
+    stream.end(fileBuffer);
+  });
+};
+
+// Get All Menu Items
 exports.getMenuItems = async (req, res) => {
   try {
     const items = await MenuItem.find()
@@ -12,6 +34,7 @@ exports.getMenuItems = async (req, res) => {
       count: items.length,
       items
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -20,6 +43,7 @@ exports.getMenuItems = async (req, res) => {
   }
 };
 
+// Create Menu Item
 exports.createMenuItem = async (req, res) => {
   try {
     const {
@@ -40,12 +64,19 @@ exports.createMenuItem = async (req, res) => {
       });
     }
 
+    let imageUrl = typeof image === "string" ? image : "";
+
+    // Upload image if selected
+    if (req.file) {
+      imageUrl = await uploadToCloudinary(req.file.buffer);
+    }
+
     const item = await MenuItem.create({
       name,
       description,
       category,
       price,
-      image,
+      image: imageUrl,
       foodType,
       preparationTime,
       isAvailable
@@ -56,8 +87,10 @@ exports.createMenuItem = async (req, res) => {
       message: "Menu item created successfully",
       item
     });
+
   } catch (error) {
     console.error("Create Menu Item Error:", error);
+
     res.status(500).json({
       success: false,
       message: "Failed to create menu item"
@@ -65,11 +98,19 @@ exports.createMenuItem = async (req, res) => {
   }
 };
 
+// Update Menu Item
 exports.updateMenuItem = async (req, res) => {
   try {
+    const updateData = { ...req.body };
+
+    // Upload new image if selected
+    if (req.file) {
+      updateData.image = await uploadToCloudinary(req.file.buffer);
+    }
+
     const item = await MenuItem.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       {
         new: true,
         runValidators: true
@@ -88,8 +129,10 @@ exports.updateMenuItem = async (req, res) => {
       message: "Menu item updated successfully",
       item
     });
+
   } catch (error) {
     console.error("Update Menu Item Error:", error);
+
     res.status(500).json({
       success: false,
       message: "Failed to update menu item"
@@ -97,6 +140,7 @@ exports.updateMenuItem = async (req, res) => {
   }
 };
 
+// Delete Menu Item
 exports.deleteMenuItem = async (req, res) => {
   try {
     const item = await MenuItem.findByIdAndDelete(req.params.id);
@@ -112,6 +156,7 @@ exports.deleteMenuItem = async (req, res) => {
       success: true,
       message: "Menu item deleted successfully"
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,

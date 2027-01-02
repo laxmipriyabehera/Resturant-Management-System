@@ -5,6 +5,7 @@ import {
   Navigate,
   Outlet
 } from "react-router-dom";
+import { useState } from "react";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -44,21 +45,30 @@ function CustomerProtectedRoute() {
 
 // Dashboard layout
 function DashboardLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <Sidebar />
+    <div className="flex min-h-screen w-full bg-slate-50 overflow-x-hidden">
 
-      <div className="flex-1 min-w-0">
-        <Header />
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
 
-        <main>
+      <div className="flex-1 min-w-0 w-full">
+
+        <Header
+          onMenuClick={() => setSidebarOpen(!sidebarOpen)}
+        />
+
+        <main className="w-full min-w-0 overflow-x-hidden">
           <Outlet />
         </main>
+
       </div>
     </div>
   );
 }
-
 function App() {
   return (
     <BrowserRouter>

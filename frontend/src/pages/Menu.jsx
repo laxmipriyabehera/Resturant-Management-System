@@ -1,14 +1,5 @@
-
 import { useEffect, useState } from "react";
-import {
-  Plus,
-  Search,
-  Pencil,
-  Trash2,
-  Utensils,
-  X,
-  Leaf
-} from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Utensils, X, Leaf } from "lucide-react";
 import api from "../services/api";
 
 function Menu() {
@@ -29,33 +20,32 @@ function Menu() {
     foodType: "veg",
     preparationTime: 15,
     isAvailable: true,
-    image: ""
+    image: "",
   };
 
   const [form, setForm] = useState(initialForm);
+
+  const [imageFile, setImageFile] = useState(null);
 
   const fetchData = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const [menuResponse, categoryResponse] =
-        await Promise.all([
-          api.get("/menu"),
-          api.get("/categories")
-        ]);
+      const [menuResponse, categoryResponse] = await Promise.all([
+        api.get("/menu"),
+        api.get("/categories"),
+      ]);
 
       setItems(menuResponse.data.items || []);
 
       setCategories(
-        (categoryResponse.data.categories || [])
-          .filter((category) => category.isActive)
+        (categoryResponse.data.categories || []).filter(
+          (category) => category.isActive,
+        ),
       );
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Failed to load menu data"
-      );
+      setError(err.response?.data?.message || "Failed to load menu data");
     } finally {
       setLoading(false);
     }
@@ -68,11 +58,13 @@ function Menu() {
   const openAddForm = () => {
     setEditingId(null);
     setForm(initialForm);
+    setImageFile(null);
     setShowForm(true);
   };
 
   const openEditForm = (item) => {
     setEditingId(item._id);
+    setImageFile(null);
 
     setForm({
       name: item.name,
@@ -82,7 +74,7 @@ function Menu() {
       foodType: item.foodType,
       preparationTime: item.preparationTime,
       isAvailable: item.isAvailable,
-      image: item.image || ""
+      image: item.image || "",
     });
 
     setShowForm(true);
@@ -92,30 +84,37 @@ function Menu() {
     e.preventDefault();
 
     try {
-      const payload = {
-        ...form,
-        price: Number(form.price),
-        preparationTime: Number(form.preparationTime)
-      };
+      const formData = new FormData();
+      formData.append("name", form.name);
+      formData.append("description", form.description);
+      formData.append("category", form.category);
+      formData.append("price", Number(form.price));
+      formData.append("foodType", form.foodType);
+      formData.append("preparationTime", Number(form.preparationTime));
+      formData.append("isAvailable", form.isAvailable);
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      } else {
+        formData.append("image", form.image || "");
+      }
 
       if (editingId) {
-        await api.put(`/menu/${editingId}`, payload);
+        await api.put(`/menu/${editingId}`, formData);
         alert("Menu item updated successfully!");
       } else {
-        await api.post("/menu", payload);
+        await api.post("/menu", formData);
         alert("Menu item added successfully!");
       }
 
       setShowForm(false);
       setForm(initialForm);
+      setImageFile(null);
       setEditingId(null);
 
       await fetchData();
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Failed to save menu item"
-      );
+      alert(err.response?.data?.message || "Failed to save menu item");
     }
   };
 
@@ -129,25 +128,19 @@ function Menu() {
       await fetchData();
       alert("Menu item deleted successfully!");
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Failed to delete menu item"
-      );
+      alert(err.response?.data?.message || "Failed to delete menu item");
     }
   };
 
   const toggleAvailability = async (item) => {
     try {
       await api.put(`/menu/${item._id}`, {
-        isAvailable: !item.isAvailable
+        isAvailable: !item.isAvailable,
       });
 
       await fetchData();
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Failed to update availability"
-      );
+      alert(err.response?.data?.message || "Failed to update availability");
     }
   };
 
@@ -156,21 +149,17 @@ function Menu() {
       .toLowerCase()
       .includes(search.toLowerCase());
 
-    const matchesFilter =
-      filter === "all" || item.foodType === filter;
+    const matchesFilter = filter === "all" || item.foodType === filter;
 
     return matchesSearch && matchesFilter;
   });
 
   return (
     <div className="p-8 space-y-7">
-
       {/* Header */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">
-            Menu Management
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800">Menu Management</h1>
 
           <p className="text-sm text-slate-500 mt-1">
             Manage your restaurant food items.
@@ -188,12 +177,9 @@ function Menu() {
 
       {/* Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-
         <div className="bg-white p-5 rounded-2xl border">
           <p className="text-sm text-slate-500">Total Items</p>
-          <h2 className="text-3xl font-bold mt-2">
-            {items.length}
-          </h2>
+          <h2 className="text-3xl font-bold mt-2">{items.length}</h2>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border">
@@ -209,12 +195,10 @@ function Menu() {
             {items.filter((item) => !item.isAvailable).length}
           </h2>
         </div>
-
       </div>
 
       {/* Search and Filters */}
       <div className="bg-white rounded-2xl border p-5 flex flex-wrap gap-4 justify-between">
-
         <div className="relative flex-1 min-w-52">
           <Search
             className="absolute left-4 top-3.5 text-slate-400"
@@ -239,22 +223,16 @@ function Menu() {
           <option value="non-veg">Non-Vegetarian</option>
           <option value="vegan">Vegan</option>
         </select>
-
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-600 p-4 rounded-xl">
-          {error}
-        </div>
+        <div className="bg-red-50 text-red-600 p-4 rounded-xl">{error}</div>
       )}
 
       {/* Menu Items */}
       <div className="bg-white rounded-2xl border overflow-hidden">
-
         <div className="p-5 border-b">
-          <h2 className="font-bold text-lg">
-            All Menu Items
-          </h2>
+          <h2 className="font-bold text-lg">All Menu Items</h2>
         </div>
 
         {loading ? (
@@ -283,7 +261,6 @@ function Menu() {
               <tbody>
                 {filteredItems.map((item) => (
                   <tr key={item._id} className="border-t">
-
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         {item.image ? (
@@ -308,9 +285,7 @@ function Menu() {
                       {item.category?.name || "Uncategorized"}
                     </td>
 
-                    <td className="p-4 font-semibold">
-                      ₹{item.price}
-                    </td>
+                    <td className="p-4 font-semibold">₹{item.price}</td>
 
                     <td className="p-4">
                       <span className="flex items-center gap-1 text-sm">
@@ -358,22 +333,18 @@ function Menu() {
                         </button>
                       </div>
                     </td>
-
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-
       </div>
 
       {/* Add / Edit Form */}
       {showForm && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-
           <div className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
-
             <div className="p-6 border-b flex justify-between items-center">
               <h2 className="text-xl font-bold">
                 {editingId ? "Edit Menu Item" : "Add New Menu Item"}
@@ -385,7 +356,6 @@ function Menu() {
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
-
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Food Name
@@ -393,10 +363,12 @@ function Menu() {
                 <input
                   required
                   value={form.name}
-                  onChange={(e) => setForm({
-                    ...form,
-                    name: e.target.value
-                  })}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      name: e.target.value,
+                    })
+                  }
                   className="w-full border rounded-lg p-3"
                   placeholder="Enter food name"
                 />
@@ -408,17 +380,18 @@ function Menu() {
                 </label>
                 <textarea
                   value={form.description}
-                  onChange={(e) => setForm({
-                    ...form,
-                    description: e.target.value
-                  })}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      description: e.target.value,
+                    })
+                  }
                   className="w-full border rounded-lg p-3"
                   placeholder="Food description"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-
                 <div>
                   <label className="block text-sm font-medium mb-2">
                     Category
@@ -426,18 +399,17 @@ function Menu() {
                   <select
                     required
                     value={form.category}
-                    onChange={(e) => setForm({
-                      ...form,
-                      category: e.target.value
-                    })}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        category: e.target.value,
+                      })
+                    }
                     className="w-full border rounded-lg p-3"
                   >
                     <option value="">Select category</option>
                     {categories.map((category) => (
-                      <option
-                        key={category._id}
-                        value={category._id}
-                      >
+                      <option key={category._id} value={category._id}>
                         {category.name}
                       </option>
                     ))}
@@ -454,29 +426,31 @@ function Menu() {
                     step="0.01"
                     required
                     value={form.price}
-                    onChange={(e) => setForm({
-                      ...form,
-                      price: e.target.value
-                    })}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        price: e.target.value,
+                      })
+                    }
                     className="w-full border rounded-lg p-3"
                     placeholder="Price"
                   />
                 </div>
-
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-
                 <div>
                   <label className="block text-sm font-medium mb-2">
                     Food Type
                   </label>
                   <select
                     value={form.foodType}
-                    onChange={(e) => setForm({
-                      ...form,
-                      foodType: e.target.value
-                    })}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        foodType: e.target.value,
+                      })
+                    }
                     className="w-full border rounded-lg p-3"
                   >
                     <option value="veg">Vegetarian</option>
@@ -493,39 +467,67 @@ function Menu() {
                     type="number"
                     min="1"
                     value={form.preparationTime}
-                    onChange={(e) => setForm({
-                      ...form,
-                      preparationTime: e.target.value
-                    })}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        preparationTime: e.target.value,
+                      })
+                    }
                     className="w-full border rounded-lg p-3"
                   />
                 </div>
-
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Image URL
+                  Food Image
                 </label>
+
                 <input
-                  value={form.image}
-                  onChange={(e) => setForm({
-                    ...form,
-                    image: e.target.value
-                  })}
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files[0];
+
+                    if (file && file.size > 5 * 1024 * 1024) {
+                      alert("Image size must be less than 5 MB");
+                      e.target.value = "";
+                      return;
+                    }
+
+                    setImageFile(file || null);
+                  }}
                   className="w-full border rounded-lg p-3"
-                  placeholder="Enter image URL"
                 />
+
+                {(imageFile || form.image) && (
+                  <div className="mt-3">
+                    <img
+                      src={
+                        imageFile ? URL.createObjectURL(imageFile) : form.image
+                      }
+                      alt="Food Preview"
+                      className="w-32 h-32 object-cover rounded-xl border"
+                    />
+                  </div>
+                )}
+
+                <p className="text-xs text-slate-500 mt-2">
+                  JPG, PNG or WEBP. Maximum size: 5 MB.
+                </p>
               </div>
 
+              
               <label className="flex items-center gap-3">
                 <input
                   type="checkbox"
                   checked={form.isAvailable}
-                  onChange={(e) => setForm({
-                    ...form,
-                    isAvailable: e.target.checked
-                  })}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      isAvailable: e.target.checked,
+                    })
+                  }
                 />
                 Available for customers
               </label>
@@ -536,13 +538,10 @@ function Menu() {
               >
                 {editingId ? "Update Item" : "Save Menu Item"}
               </button>
-
             </form>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }
